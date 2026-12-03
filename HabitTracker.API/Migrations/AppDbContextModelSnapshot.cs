@@ -201,6 +201,61 @@ namespace HabitTracker.API.Migrations
                     b.ToTable("JournalEntries");
                 });
 
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.QuotexAccount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Invested")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("StartingBalance")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("QuotexAccounts");
+                });
+
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.QuotexEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Date");
+
+                    b.ToTable("QuotexEntries");
+                });
+
             modelBuilder.Entity("HabitTracker.API.Core.Entities.ScorecardLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -397,6 +452,28 @@ namespace HabitTracker.API.Migrations
                 });
 
             modelBuilder.Entity("HabitTracker.API.Core.Entities.JournalEntry", b =>
+                {
+                    b.HasOne("HabitTracker.API.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.QuotexAccount", b =>
+                {
+                    b.HasOne("HabitTracker.API.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.QuotexEntry", b =>
                 {
                     b.HasOne("HabitTracker.API.Core.Entities.User", "User")
                         .WithMany()

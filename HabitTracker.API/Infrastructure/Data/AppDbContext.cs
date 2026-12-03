@@ -19,6 +19,9 @@ namespace HabitTracker.API.Infrastructure.Data
         public DbSet<Challenge> Challenges { get; set; } = null!;
         public DbSet<ChallengeCheckin> ChallengeCheckins { get; set; } = null!;
 
+        public DbSet<QuotexAccount> QuotexAccounts { get; set; } = null!;
+        public DbSet<QuotexEntry> QuotexEntries { get; set; } = null!;
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -55,6 +58,13 @@ namespace HabitTracker.API.Infrastructure.Data
             modelBuilder.Entity<ChallengeCheckin>()
                 .HasIndex(x => new { x.ChallengeId, x.Date })
                 .IsUnique();
+
+            // Quotex trading log
+            modelBuilder.Entity<QuotexAccount>().HasIndex(a => a.UserId).IsUnique();
+            modelBuilder.Entity<QuotexAccount>().Property(a => a.Invested).HasPrecision(18, 2);
+            modelBuilder.Entity<QuotexAccount>().Property(a => a.StartingBalance).HasPrecision(18, 2);
+            modelBuilder.Entity<QuotexEntry>().HasIndex(e => new { e.UserId, e.Date });
+            modelBuilder.Entity<QuotexEntry>().Property(e => e.Amount).HasPrecision(18, 2);
 
             // Logs
             modelBuilder.Entity<ScorecardLog>()
