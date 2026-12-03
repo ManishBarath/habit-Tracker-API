@@ -15,6 +15,8 @@ namespace HabitTracker.API.Features.Tasks
 
     public class TaskInput
     {
+        public Guid? Id { get; set; } // optional, chosen by the client when creating
+
         public DateOnly Date { get; set; }
 
         [Required, MaxLength(300)]
@@ -57,9 +59,15 @@ namespace HabitTracker.API.Features.Tasks
 
         public async Task<TaskDto> Handle(CreateTaskCommand request, CancellationToken cancellationToken)
         {
+            if (request.Input.Id is { } wanted && await _context.Tasks.AsNoTracking()
+                    .FirstOrDefaultAsync(t => t.Id == wanted && t.UserId == request.UserId, cancellationToken) is { } saved)
+            {
+                return new TaskDto(saved.Id, saved.Date, saved.Title, saved.IsDone, saved.Repeat);
+            }
+
             var task = new TaskItem
             {
-                Id = Guid.NewGuid(),
+                Id = request.Input.Id ?? Guid.NewGuid(),
                 UserId = request.UserId,
                 Date = request.Input.Date,
                 Title = request.Input.Title.Trim(),

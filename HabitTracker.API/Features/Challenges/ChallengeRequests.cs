@@ -17,6 +17,8 @@ namespace HabitTracker.API.Features.Challenges
 
     public class ChallengeInput : IValidatableObject
     {
+        public Guid? Id { get; set; }
+
         [Required, MaxLength(150)]
         public string Name { get; set; } = string.Empty;
 
@@ -77,9 +79,14 @@ namespace HabitTracker.API.Features.Challenges
         public async Task<Guid> Handle(CreateChallengeCommand request, CancellationToken cancellationToken)
         {
             var input = request.Input;
+            if (input.Id is { } wanted && await _context.Challenges.AnyAsync(c => c.Id == wanted && c.UserId == request.UserId, cancellationToken))
+            {
+                return wanted;
+            }
+
             var challenge = new Challenge
             {
-                Id = Guid.NewGuid(),
+                Id = input.Id ?? Guid.NewGuid(),
                 UserId = request.UserId,
                 Name = input.Name.Trim(),
                 Description = input.Description.Trim(),

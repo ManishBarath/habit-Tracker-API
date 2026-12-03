@@ -12,6 +12,12 @@ namespace HabitTracker.API.Core.Entities
         public string Timezone { get; set; } = "UTC";
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+        // Password reset. Only a hash of the emailed token is stored.
+        public string? PasswordResetTokenHash { get; set; }
+        public DateTime? PasswordResetExpires { get; set; }
+        public DateTime? PasswordResetRequested { get; set; }
+        public int TokenVersion { get; set; } // raised when the password changes
+
         // Navigation
         public ICollection<Goal> Goals { get; set; } = new List<Goal>();
         public ICollection<Habit> Habits { get; set; } = new List<Habit>();

@@ -11,6 +11,7 @@ namespace HabitTracker.API.Features.Habits.Commands
 {
     public class CreateHabitCommand : IRequest<Guid?>
     {
+        public Guid? Id { get; set; }
         public Guid UserId { get; set; }
         public Guid? GoalId { get; set; }
         public string Name { get; set; } = string.Empty;
@@ -39,9 +40,14 @@ namespace HabitTracker.API.Features.Habits.Commands
                 return null;
             }
 
+            if (request.Id is { } wanted && await _context.Habits.AnyAsync(x => x.Id == wanted && x.UserId == request.UserId, cancellationToken))
+            {
+                return wanted;
+            }
+
             var habit = new Habit
             {
-                Id = Guid.NewGuid(),
+                Id = request.Id ?? Guid.NewGuid(),
                 UserId = request.UserId,
                 GoalId = request.GoalId,
                 Name = request.Name,

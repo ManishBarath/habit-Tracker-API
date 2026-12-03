@@ -31,6 +31,8 @@ if (string.IsNullOrWhiteSpace(builder.Configuration["Google:ClientId"]))
 }
 
 builder.Services.AddSingleton<JwtTokenService>();
+builder.Services.AddSingleton<HabitTracker.API.Features.Email.IEmailSender, HabitTracker.API.Features.Email.BrevoEmailSender>();
+builder.Services.AddScoped<PasswordService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -40,6 +42,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidIssuer = JwtTokenService.Issuer,
             ValidAudience = JwtTokenService.Audience,
             IssuerSigningKey = signingKey
+        };
+        options.Events = new JwtBearerEvents
+        {
+            // A password change makes every earlier token invalid.
+            OnTokenValidated = async context =>
+            {
+                var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var userId = context.Principal!.GetUserId();
+                var version = int.TryParse(context.Principal!.FindFirst("ver")?.Value, out var v) ? v : 0;
+                if (!await db.Users.AnyAsync(u => u.Id == userId && u.TokenVersion == version))
+                {
+                    context.Fail("This session has ended.");
+                }
+            }
         };
     });
 builder.Services.AddAuthorization();

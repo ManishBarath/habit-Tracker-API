@@ -53,7 +53,7 @@ namespace HabitTracker.API.Features.Authentication.Strategies
             {
                 IsSuccess = true,
                 UserId = user.Id,
-                Token = _tokens.CreateToken(user.Id)
+                Token = _tokens.CreateToken(user.Id, user.TokenVersion)
             };
         }
 

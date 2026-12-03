@@ -32,6 +32,8 @@ namespace HabitTracker.API.Features.Quotex
 
     public class QuotexEntryInput
     {
+        public Guid? Id { get; set; }
+
         public DateOnly Date { get; set; }
 
         [Required, RegularExpression("result|deposit")]
@@ -106,6 +108,11 @@ namespace HabitTracker.API.Features.Quotex
             var input = request.Input;
             var account = await Account(request.UserId, cancellationToken);
             if (account == null) return "Set the starting figures first.";
+            // A replayed entry must never be counted twice.
+            if (input.Id is { } wanted && await _context.QuotexEntries.AnyAsync(e => e.Id == wanted && e.UserId == request.UserId, cancellationToken))
+            {
+                return null;
+            }
             if (input.Amount == 0) return "Enter an amount.";
             if (input.Type == "deposit" && input.Amount < 0) return "A deposit must be positive.";
 
@@ -116,7 +123,7 @@ namespace HabitTracker.API.Features.Quotex
 
             _context.QuotexEntries.Add(new QuotexEntry
             {
-                Id = Guid.NewGuid(),
+                Id = input.Id ?? Guid.NewGuid(),
                 UserId = request.UserId,
                 Date = input.Date,
                 Type = input.Type,

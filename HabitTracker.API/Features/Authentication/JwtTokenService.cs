@@ -30,13 +30,13 @@ namespace HabitTracker.API.Features.Authentication
             return new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
         }
 
-        public string CreateToken(Guid userId)
+        public string CreateToken(Guid userId, int version)
         {
             return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
             {
                 Issuer = Issuer,
                 Audience = Audience,
-                Claims = new Dictionary<string, object> { ["sub"] = userId.ToString() },
+                Claims = new Dictionary<string, object> { ["sub"] = userId.ToString(), ["ver"] = version.ToString() },
                 Expires = DateTime.UtcNow.AddDays(30),
                 SigningCredentials = new SigningCredentials(_key, SecurityAlgorithms.HmacSha256)
             });
