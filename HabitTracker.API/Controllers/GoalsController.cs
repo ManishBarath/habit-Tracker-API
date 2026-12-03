@@ -27,6 +27,14 @@ namespace HabitTracker.API.Controllers
             return Ok(new { Id = goalId });
         }
 
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateGoal(Guid id, [FromBody] GoalInput input) =>
+            await _mediator.Send(new UpdateGoalCommand(User.GetUserId(), id, input)) ? NoContent() : NotFound();
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteGoal(Guid id) =>
+            await _mediator.Send(new DeleteGoalCommand(User.GetUserId(), id)) ? NoContent() : NotFound();
+
         [HttpGet]
         public async Task<IActionResult> GetUserGoals()
         {
