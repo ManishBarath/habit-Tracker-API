@@ -10,6 +10,7 @@ namespace HabitTracker.API.Features.Habits.Commands
     public class UpdateHabitCommand : IRequest<bool>
     {
         public Guid Id { get; set; }
+        public Guid UserId { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
     }
@@ -25,7 +26,7 @@ namespace HabitTracker.API.Features.Habits.Commands
 
         public async Task<bool> Handle(UpdateHabitCommand request, CancellationToken cancellationToken)
         {
-            var habit = await _context.Habits.FirstOrDefaultAsync(h => h.Id == request.Id, cancellationToken);
+            var habit = await _context.Habits.FirstOrDefaultAsync(h => h.Id == request.Id && h.UserId == request.UserId, cancellationToken);
             if (habit == null)
             {
                 return false;

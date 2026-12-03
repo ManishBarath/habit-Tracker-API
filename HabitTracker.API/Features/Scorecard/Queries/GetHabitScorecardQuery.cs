@@ -9,9 +9,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HabitTracker.API.Features.Scorecard.Queries
 {
-    public class GetHabitScorecardQuery : IRequest<List<ScorecardLogDto>>
+    public class GetHabitScorecardQuery : IRequest<List<ScorecardLogDto>?>
     {
         public Guid HabitId { get; set; }
+        public Guid UserId { get; set; }
     }
 
     public class ScorecardLogDto
@@ -23,7 +24,7 @@ namespace HabitTracker.API.Features.Scorecard.Queries
         public string? ContextNotes { get; set; }
     }
 
-    public class GetHabitScorecardQueryHandler : IRequestHandler<GetHabitScorecardQuery, List<ScorecardLogDto>>
+    public class GetHabitScorecardQueryHandler : IRequestHandler<GetHabitScorecardQuery, List<ScorecardLogDto>?>
     {
         private readonly AppDbContext _context;
 
@@ -32,8 +33,15 @@ namespace HabitTracker.API.Features.Scorecard.Queries
             _context = context;
         }
 
-        public async Task<List<ScorecardLogDto>> Handle(GetHabitScorecardQuery request, CancellationToken cancellationToken)
+        public async Task<List<ScorecardLogDto>?> Handle(GetHabitScorecardQuery request, CancellationToken cancellationToken)
         {
+            var ownsHabit = await _context.Habits.AnyAsync(
+                h => h.Id == request.HabitId && h.UserId == request.UserId, cancellationToken);
+            if (!ownsHabit)
+            {
+                return null;
+            }
+
             return await _context.ScorecardLogs
                 .AsNoTracking()
                 .Where(log => log.HabitId == request.HabitId)

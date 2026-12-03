@@ -4,6 +4,7 @@ using HabitTracker.API.Features.Goals.Commands;
 using HabitTracker.API.Features.Goals.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using HabitTracker.API.Features.Authentication;
 
 namespace HabitTracker.API.Controllers
 {
@@ -21,14 +22,15 @@ namespace HabitTracker.API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateGoal([FromBody] CreateGoalCommand command)
         {
+            command.UserId = User.GetUserId();
             var goalId = await _mediator.Send(command);
             return Ok(new { Id = goalId });
         }
 
-        [HttpGet("user/{userId}")]
-        public async Task<IActionResult> GetUserGoals(Guid userId)
+        [HttpGet]
+        public async Task<IActionResult> GetUserGoals()
         {
-            var query = new GetUserGoalsQuery { UserId = userId };
+            var query = new GetUserGoalsQuery { UserId = User.GetUserId() };
             var goals = await _mediator.Send(query);
             return Ok(goals);
         }

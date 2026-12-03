@@ -1,4 +1,5 @@
 using System;
+using HabitTracker.API.Features.Authentication;
 using System.Threading;
 using System.Threading.Tasks;
 using HabitTracker.API.Core.Entities;
@@ -13,8 +14,11 @@ namespace HabitTracker.API.Features.Authentication.Strategies
         private readonly AppDbContext _context;
         private readonly PasswordHasher<User> _passwordHasher;
 
-        public EmailPasswordStrategy(AppDbContext context)
+        private readonly JwtTokenService _tokens;
+
+        public EmailPasswordStrategy(AppDbContext context, JwtTokenService tokens)
         {
+            _tokens = tokens;
             _context = context;
             _passwordHasher = new PasswordHasher<User>();
         }
@@ -35,13 +39,11 @@ namespace HabitTracker.API.Features.Authentication.Strategies
                 return new AuthResult { IsSuccess = false, ErrorMessage = "Invalid credentials." };
             }
 
-            // In a real application, you would generate a JWT token here.
-            // For now, returning the user Id as the token so the frontend can store it.
             return new AuthResult
             {
                 IsSuccess = true,
                 UserId = user.Id,
-                Token = user.Id.ToString() // Replace with JWT logic in future phase
+                Token = _tokens.CreateToken(user.Id)
             };
         }
 
@@ -70,7 +72,7 @@ namespace HabitTracker.API.Features.Authentication.Strategies
             {
                 IsSuccess = true,
                 UserId = newUser.Id,
-                Token = newUser.Id.ToString() // Replace with JWT logic in future phase
+                Token = _tokens.CreateToken(newUser.Id)
             };
         }
     }

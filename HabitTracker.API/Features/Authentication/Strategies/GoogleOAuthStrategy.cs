@@ -1,9 +1,11 @@
 using System;
+using HabitTracker.API.Features.Authentication;
 using System.Threading;
 using System.Threading.Tasks;
 using Google.Apis.Auth;
 using HabitTracker.API.Core.Entities;
 using HabitTracker.API.Infrastructure.Data;
+using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 
 namespace HabitTracker.API.Features.Authentication.Strategies
@@ -12,15 +14,20 @@ namespace HabitTracker.API.Features.Authentication.Strategies
     {
         private readonly AppDbContext _context;
 
-        public GoogleOAuthStrategy(AppDbContext context)
+        private readonly JwtTokenService _tokens;
+        private readonly string _clientId;
+
+        public GoogleOAuthStrategy(AppDbContext context, JwtTokenService tokens, IConfiguration configuration)
         {
+            _tokens = tokens;
+            _clientId = configuration["Google:ClientId"]!;
             _context = context;
         }
 
         public async Task<AuthResult> LoginAsync(AuthRequest request, CancellationToken cancellationToken)
         {
             var payload = await VerifyGoogleTokenAsync(request.Token);
-            if (payload == null)
+            if (payload == null || !payload.EmailVerified)
             {
                 return new AuthResult { IsSuccess = false, ErrorMessage = "Invalid Google token." };
             }
@@ -46,7 +53,7 @@ namespace HabitTracker.API.Features.Authentication.Strategies
             {
                 IsSuccess = true,
                 UserId = user.Id,
-                Token = user.Id.ToString() // Replace with JWT logic in future phase
+                Token = _tokens.CreateToken(user.Id)
             };
         }
 
@@ -62,8 +69,8 @@ namespace HabitTracker.API.Features.Authentication.Strategies
             {
                 var settings = new GoogleJsonWebSignature.ValidationSettings
                 {
-                    // If you want to validate Audience, add your Client ID here
-                    // Audience = new[] { "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com" }
+                    // Only accept tokens that Google issued to this app.
+                    Audience = new[] { _clientId }
                 };
 
                 return await GoogleJsonWebSignature.ValidateAsync(idToken, settings);

@@ -3,10 +3,12 @@ using HabitTracker.API.Features.Authentication.Commands;
 using HabitTracker.API.Features.Authentication.Strategies;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace HabitTracker.API.Controllers
 {
     [ApiController]
+    [AllowAnonymous]
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {

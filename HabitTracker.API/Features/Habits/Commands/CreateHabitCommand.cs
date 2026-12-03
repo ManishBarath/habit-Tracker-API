@@ -4,10 +4,11 @@ using System.Threading.Tasks;
 using HabitTracker.API.Core.Entities;
 using HabitTracker.API.Infrastructure.Data;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace HabitTracker.API.Features.Habits.Commands
 {
-    public class CreateHabitCommand : IRequest<Guid>
+    public class CreateHabitCommand : IRequest<Guid?>
     {
         public Guid UserId { get; set; }
         public Guid? GoalId { get; set; }
@@ -17,7 +18,7 @@ namespace HabitTracker.API.Features.Habits.Commands
         public string Frequency { get; set; } = "Daily";
     }
 
-    public class CreateHabitCommandHandler : IRequestHandler<CreateHabitCommand, Guid>
+    public class CreateHabitCommandHandler : IRequestHandler<CreateHabitCommand, Guid?>
     {
         private readonly AppDbContext _context;
 
@@ -26,8 +27,14 @@ namespace HabitTracker.API.Features.Habits.Commands
             _context = context;
         }
 
-        public async Task<Guid> Handle(CreateHabitCommand request, CancellationToken cancellationToken)
+        public async Task<Guid?> Handle(CreateHabitCommand request, CancellationToken cancellationToken)
         {
+            if (request.GoalId != null && !await _context.Goals.AnyAsync(
+                    g => g.Id == request.GoalId && g.UserId == request.UserId, cancellationToken))
+            {
+                return null;
+            }
+
             var habit = new Habit
             {
                 Id = Guid.NewGuid(),
