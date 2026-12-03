@@ -22,6 +22,65 @@ namespace HabitTracker.API.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.Challenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("AbandonedOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("DurationDays")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("TargetDays")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Challenges");
+                });
+
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.ChallengeCheckin", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChallengeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChallengeId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("ChallengeCheckins");
+                });
+
             modelBuilder.Entity("HabitTracker.API.Core.Entities.Goal", b =>
                 {
                     b.Property<Guid>("Id")
@@ -179,6 +238,35 @@ namespace HabitTracker.API.Migrations
                     b.ToTable("ScorecardLogs");
                 });
 
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.TaskItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsDone")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Date");
+
+                    b.ToTable("Tasks");
+                });
+
             modelBuilder.Entity("HabitTracker.API.Core.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -241,6 +329,28 @@ namespace HabitTracker.API.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("WhiteboardNotes");
+                });
+
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.Challenge", b =>
+                {
+                    b.HasOne("HabitTracker.API.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.ChallengeCheckin", b =>
+                {
+                    b.HasOne("HabitTracker.API.Core.Entities.Challenge", "Challenge")
+                        .WithMany("Checkins")
+                        .HasForeignKey("ChallengeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Challenge");
                 });
 
             modelBuilder.Entity("HabitTracker.API.Core.Entities.Goal", b =>
@@ -309,6 +419,17 @@ namespace HabitTracker.API.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.TaskItem", b =>
+                {
+                    b.HasOne("HabitTracker.API.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("HabitTracker.API.Core.Entities.WhiteboardNote", b =>
                 {
                     b.HasOne("HabitTracker.API.Core.Entities.User", "User")
@@ -318,6 +439,11 @@ namespace HabitTracker.API.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.Challenge", b =>
+                {
+                    b.Navigation("Checkins");
                 });
 
             modelBuilder.Entity("HabitTracker.API.Core.Entities.Goal", b =>

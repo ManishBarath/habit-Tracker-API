@@ -15,6 +15,9 @@ namespace HabitTracker.API.Infrastructure.Data
         public DbSet<ScorecardLog> ScorecardLogs { get; set; } = null!;
         public DbSet<JournalEntry> JournalEntries { get; set; } = null!;
         public DbSet<WhiteboardNote> WhiteboardNotes { get; set; } = null!;
+        public DbSet<TaskItem> Tasks { get; set; } = null!;
+        public DbSet<Challenge> Challenges { get; set; } = null!;
+        public DbSet<ChallengeCheckin> ChallengeCheckins { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -45,6 +48,13 @@ namespace HabitTracker.API.Infrastructure.Data
                 .WithMany()
                 .HasForeignKey(h => h.ReplacementHabitId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            // Tasks and challenges
+            modelBuilder.Entity<TaskItem>().HasIndex(t => new { t.UserId, t.Date });
+
+            modelBuilder.Entity<ChallengeCheckin>()
+                .HasIndex(x => new { x.ChallengeId, x.Date })
+                .IsUnique();
 
             // Logs
             modelBuilder.Entity<ScorecardLog>()
