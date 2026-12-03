@@ -9,7 +9,7 @@ using MediatR;
 
 namespace HabitTracker.API.Features.Scorecard.Commands
 {
-    public class LogScorecardCommand : IRequest<Guid>
+    public class LogScorecardCommand : IRequest<Guid?>
     {
         public Guid HabitId { get; set; }
         public Guid UserId { get; set; }
@@ -19,7 +19,7 @@ namespace HabitTracker.API.Features.Scorecard.Commands
         public string? ContextNotes { get; set; }
     }
 
-    public class LogScorecardCommandHandler : IRequestHandler<LogScorecardCommand, Guid>
+    public class LogScorecardCommandHandler : IRequestHandler<LogScorecardCommand, Guid?>
     {
         private readonly AppDbContext _context;
 
@@ -28,15 +28,15 @@ namespace HabitTracker.API.Features.Scorecard.Commands
             _context = context;
         }
 
-        public async Task<Guid> Handle(LogScorecardCommand request, CancellationToken cancellationToken)
+        public async Task<Guid?> Handle(LogScorecardCommand request, CancellationToken cancellationToken)
         {
             var habit = await _context.Habits
                 .Include(h => h.Logs)
-                .FirstOrDefaultAsync(h => h.Id == request.HabitId, cancellationToken);
+                .FirstOrDefaultAsync(h => h.Id == request.HabitId && h.UserId == request.UserId, cancellationToken);
             
             if (habit == null)
             {
-                throw new Exception("Habit not found");
+                return null;
             }
 
             var requestDate = request.LogDate.ToUniversalTime().Date;

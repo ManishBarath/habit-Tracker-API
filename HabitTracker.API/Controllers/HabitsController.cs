@@ -4,6 +4,7 @@ using HabitTracker.API.Features.Habits.Commands;
 using HabitTracker.API.Features.Habits.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using HabitTracker.API.Features.Authentication;
 
 namespace HabitTracker.API.Controllers
 {
@@ -21,14 +22,16 @@ namespace HabitTracker.API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateHabit([FromBody] CreateHabitCommand command)
         {
+            command.UserId = User.GetUserId();
             var habitId = await _mediator.Send(command);
+            if (habitId == null) return NotFound();
             return Ok(new { Id = habitId });
         }
 
-        [HttpGet("user/{userId}")]
-        public async Task<IActionResult> GetUserHabits(Guid userId)
+        [HttpGet]
+        public async Task<IActionResult> GetUserHabits()
         {
-            var query = new GetUserHabitsQuery { UserId = userId };
+            var query = new GetUserHabitsQuery { UserId = User.GetUserId() };
             var habits = await _mediator.Send(query);
             return Ok(habits);
         }
@@ -37,6 +40,7 @@ namespace HabitTracker.API.Controllers
         public async Task<IActionResult> UpdateHabit(Guid id, [FromBody] UpdateHabitCommand command)
         {
             if (id != command.Id) return BadRequest();
+            command.UserId = User.GetUserId();
             var result = await _mediator.Send(command);
             if (!result) return NotFound();
             return NoContent();
@@ -45,7 +49,7 @@ namespace HabitTracker.API.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteHabit(Guid id)
         {
-            var result = await _mediator.Send(new DeleteHabitCommand { Id = id });
+            var result = await _mediator.Send(new DeleteHabitCommand { Id = id, UserId = User.GetUserId() });
             if (!result) return NotFound();
             return NoContent();
         }

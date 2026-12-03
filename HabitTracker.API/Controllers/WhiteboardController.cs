@@ -2,6 +2,7 @@ using HabitTracker.API.Features.Whiteboard.Commands;
 using HabitTracker.API.Features.Whiteboard.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using HabitTracker.API.Features.Authentication;
 using System;
 using System.Threading.Tasks;
 
@@ -18,10 +19,10 @@ namespace HabitTracker.API.Controllers
             _mediator = mediator;
         }
 
-        [HttpGet("{userId}")]
-        public async Task<IActionResult> GetNotes(Guid userId)
+        [HttpGet]
+        public async Task<IActionResult> GetNotes()
         {
-            var query = new GetWhiteboardNotesQuery { UserId = userId };
+            var query = new GetWhiteboardNotesQuery { UserId = User.GetUserId() };
             var result = await _mediator.Send(query);
             return Ok(result);
         }
@@ -29,6 +30,7 @@ namespace HabitTracker.API.Controllers
         [HttpPost("sync")]
         public async Task<IActionResult> SyncNotes([FromBody] SyncWhiteboardNotesCommand command)
         {
+            command.UserId = User.GetUserId();
             var result = await _mediator.Send(command);
             return Ok(result);
         }
