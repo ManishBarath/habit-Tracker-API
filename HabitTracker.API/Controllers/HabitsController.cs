@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
 using HabitTracker.API.Features.Habits.Commands;
 using HabitTracker.API.Features.Habits.Queries;
@@ -51,6 +52,16 @@ namespace HabitTracker.API.Controllers
         [HttpPut("{id}/goal")]
         public async Task<IActionResult> SetGoal(Guid id, [FromBody] GoalLink link) =>
             await _mediator.Send(new SetHabitGoalCommand(User.GetUserId(), id, link.GoalId)) ? NoContent() : NotFound();
+
+        public class ReminderInput
+        {
+            [Range(0, 1439)]
+            public int? Minutes { get; set; }
+        }
+
+        [HttpPut("{id}/reminder")]
+        public async Task<IActionResult> SetReminder(Guid id, [FromBody] ReminderInput input) =>
+            await _mediator.Send(new SetHabitReminderCommand(User.GetUserId(), id, input.Minutes)) ? NoContent() : NotFound();
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteHabit(Guid id)

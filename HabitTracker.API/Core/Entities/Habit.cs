@@ -19,6 +19,9 @@ namespace HabitTracker.API.Core.Entities
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
+        // Time of day for the phone reminder, in minutes after midnight (local time)
+        public int? ReminderMinutes { get; set; }
+
         // Streaks Tracking
         public int CurrentStreak { get; set; }
         public int LongestStreak { get; set; }

@@ -24,6 +24,7 @@ namespace HabitTracker.API.Features.Habits.Queries
         public string Frequency { get; set; } = string.Empty;
         public int CurrentStreak { get; set; }
         public int LongestStreak { get; set; }
+        public int? ReminderMinutes { get; set; }
     }
 
     public class GetUserHabitsQueryHandler : IRequestHandler<GetUserHabitsQuery, List<HabitDto>>
@@ -49,7 +50,8 @@ namespace HabitTracker.API.Features.Habits.Queries
                     Type = h.Type,
                     Frequency = h.Frequency,
                     CurrentStreak = h.CurrentStreak,
-                    LongestStreak = h.LongestStreak
+                    LongestStreak = h.LongestStreak,
+                    ReminderMinutes = h.ReminderMinutes
                 })
                 .ToListAsync(cancellationToken);
         }

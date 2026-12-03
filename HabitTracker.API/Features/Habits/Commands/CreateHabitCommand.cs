@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 using System.Threading;
 using System.Threading.Tasks;
 using HabitTracker.API.Core.Entities;
@@ -16,6 +17,9 @@ namespace HabitTracker.API.Features.Habits.Commands
         public string Description { get; set; } = string.Empty;
         public string Type { get; set; } = "Positive";
         public string Frequency { get; set; } = "Daily";
+
+        [Range(0, 1439)]
+        public int? ReminderMinutes { get; set; }
     }
 
     public class CreateHabitCommandHandler : IRequestHandler<CreateHabitCommand, Guid?>
@@ -44,6 +48,7 @@ namespace HabitTracker.API.Features.Habits.Commands
                 Description = request.Description,
                 Type = request.Type,
                 Frequency = request.Frequency,
+                ReminderMinutes = request.ReminderMinutes,
                 CreatedAt = DateTime.UtcNow,
                 CurrentStreak = 0,
                 LongestStreak = 0

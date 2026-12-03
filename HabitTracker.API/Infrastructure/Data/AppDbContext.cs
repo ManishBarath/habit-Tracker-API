@@ -22,6 +22,8 @@ namespace HabitTracker.API.Infrastructure.Data
         public DbSet<QuotexAccount> QuotexAccounts { get; set; } = null!;
         public DbSet<QuotexEntry> QuotexEntries { get; set; } = null!;
 
+        public DbSet<UserSetting> UserSettings { get; set; } = null!;
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -66,6 +68,9 @@ namespace HabitTracker.API.Infrastructure.Data
             modelBuilder.Entity<QuotexAccount>().Property(a => a.DailyGoalPercent).HasPrecision(5, 2).HasDefaultValue(8m);
             modelBuilder.Entity<QuotexEntry>().HasIndex(e => new { e.UserId, e.Date });
             modelBuilder.Entity<QuotexEntry>().Property(e => e.Amount).HasPrecision(18, 2);
+
+            modelBuilder.Entity<UserSetting>().Property(s => s.Key).HasMaxLength(60);
+            modelBuilder.Entity<UserSetting>().HasIndex(s => new { s.UserId, s.Key }).IsUnique();
 
             // Logs
             modelBuilder.Entity<ScorecardLog>()

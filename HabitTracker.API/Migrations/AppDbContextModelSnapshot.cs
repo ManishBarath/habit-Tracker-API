@@ -148,6 +148,9 @@ namespace HabitTracker.API.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("ReminderMinutes")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("ReplacementHabitId")
                         .HasColumnType("uuid");
 
@@ -363,6 +366,32 @@ namespace HabitTracker.API.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.UserSetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Key")
+                        .IsUnique();
+
+                    b.ToTable("UserSettings");
+                });
+
             modelBuilder.Entity("HabitTracker.API.Core.Entities.WhiteboardNote", b =>
                 {
                     b.Property<Guid>("Id")
@@ -510,6 +539,17 @@ namespace HabitTracker.API.Migrations
                 });
 
             modelBuilder.Entity("HabitTracker.API.Core.Entities.TaskItem", b =>
+                {
+                    b.HasOne("HabitTracker.API.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("HabitTracker.API.Core.Entities.UserSetting", b =>
                 {
                     b.HasOne("HabitTracker.API.Core.Entities.User", "User")
                         .WithMany()
