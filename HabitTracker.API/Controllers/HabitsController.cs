@@ -46,6 +46,12 @@ namespace HabitTracker.API.Controllers
             return NoContent();
         }
 
+        public record GoalLink(Guid? GoalId);
+
+        [HttpPut("{id}/goal")]
+        public async Task<IActionResult> SetGoal(Guid id, [FromBody] GoalLink link) =>
+            await _mediator.Send(new SetHabitGoalCommand(User.GetUserId(), id, link.GoalId)) ? NoContent() : NotFound();
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteHabit(Guid id)
         {

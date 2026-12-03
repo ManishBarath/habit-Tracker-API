@@ -17,6 +17,7 @@ namespace HabitTracker.API.Features.Habits.Queries
     public class HabitDto
     {
         public Guid Id { get; set; }
+        public Guid? GoalId { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Type { get; set; } = string.Empty;
@@ -42,6 +43,7 @@ namespace HabitTracker.API.Features.Habits.Queries
                 .Select(h => new HabitDto
                 {
                     Id = h.Id,
+                    GoalId = h.GoalId,
                     Name = h.Name,
                     Description = h.Description,
                     Type = h.Type,

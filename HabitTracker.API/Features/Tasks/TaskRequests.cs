@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HabitTracker.API.Features.Tasks
 {
-    public record TaskDto(Guid Id, DateOnly Date, string Title, bool IsDone);
+    public record TaskDto(Guid Id, DateOnly Date, string Title, bool IsDone, string Repeat);
 
     public class TaskInput
     {
@@ -21,6 +21,12 @@ namespace HabitTracker.API.Features.Tasks
         public string Title { get; set; } = string.Empty;
 
         public bool IsDone { get; set; }
+
+        [RegularExpression("daily|weekdays|weekly")]
+        public string? Repeat { get; set; }
+
+        // The caller's local date, so a late completion does not schedule the next one in the past.
+        public DateOnly? Today { get; set; }
     }
 
     public record GetTasksQuery(Guid UserId, DateOnly From, DateOnly To) : IRequest<List<TaskDto>>;
@@ -46,7 +52,7 @@ namespace HabitTracker.API.Features.Tasks
                 .AsNoTracking()
                 .Where(t => t.UserId == request.UserId && t.Date >= request.From && t.Date <= request.To)
                 .OrderBy(t => t.Date).ThenBy(t => t.CreatedAt)
-                .Select(t => new TaskDto(t.Id, t.Date, t.Title, t.IsDone))
+                .Select(t => new TaskDto(t.Id, t.Date, t.Title, t.IsDone, t.Repeat))
                 .ToListAsync(cancellationToken);
 
         public async Task<TaskDto> Handle(CreateTaskCommand request, CancellationToken cancellationToken)
@@ -57,11 +63,13 @@ namespace HabitTracker.API.Features.Tasks
                 UserId = request.UserId,
                 Date = request.Input.Date,
                 Title = request.Input.Title.Trim(),
-                IsDone = request.Input.IsDone
+                IsDone = request.Input.IsDone,
+                Repeat = request.Input.Repeat ?? string.Empty,
+                SeriesId = string.IsNullOrEmpty(request.Input.Repeat) ? null : Guid.NewGuid()
             };
             _context.Tasks.Add(task);
             await _context.SaveChangesAsync(cancellationToken);
-            return new TaskDto(task.Id, task.Date, task.Title, task.IsDone);
+            return new TaskDto(task.Id, task.Date, task.Title, task.IsDone, task.Repeat);
         }
 
         public async Task<bool> Handle(UpdateTaskCommand request, CancellationToken cancellationToken)
@@ -69,9 +77,13 @@ namespace HabitTracker.API.Features.Tasks
             var task = await Find(request.UserId, request.Id, cancellationToken);
             if (task == null) return false;
 
+            var justCompleted = !task.IsDone && request.Input.IsDone;
             task.Date = request.Input.Date;
             task.Title = request.Input.Title.Trim();
             task.IsDone = request.Input.IsDone;
+            task.Repeat = request.Input.Repeat ?? string.Empty;
+            if (task.Repeat.Length > 0) task.SeriesId ??= Guid.NewGuid();
+            if (justCompleted && task.Repeat.Length > 0) await ScheduleNext(task, request.Input.Today, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
             return true;
         }
@@ -84,6 +96,36 @@ namespace HabitTracker.API.Features.Tasks
             _context.Tasks.Remove(task);
             await _context.SaveChangesAsync(cancellationToken);
             return true;
+        }
+
+        private async Task ScheduleNext(TaskItem task, DateOnly? today, CancellationToken cancellationToken)
+        {
+            // Re-ticking a task must not create a second copy of the next occurrence.
+            var alreadyScheduled = await _context.Tasks.AnyAsync(
+                t => t.SeriesId == task.SeriesId && t.Id != task.Id && (!t.IsDone || t.Date > task.Date),
+                cancellationToken);
+            if (alreadyScheduled) return;
+
+            var next = Advance(task.Date, task.Repeat);
+            while (today != null && next < today) next = Advance(next, task.Repeat);
+
+            _context.Tasks.Add(new TaskItem
+            {
+                Id = Guid.NewGuid(),
+                UserId = task.UserId,
+                Date = next,
+                Title = task.Title,
+                Repeat = task.Repeat,
+                SeriesId = task.SeriesId
+            });
+        }
+
+        private static DateOnly Advance(DateOnly date, string repeat)
+        {
+            if (repeat == "weekly") return date.AddDays(7);
+            var next = date.AddDays(1);
+            while (repeat == "weekdays" && next.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) next = next.AddDays(1);
+            return next;
         }
 
         private Task<TaskItem?> Find(Guid userId, Guid id, CancellationToken cancellationToken) =>
