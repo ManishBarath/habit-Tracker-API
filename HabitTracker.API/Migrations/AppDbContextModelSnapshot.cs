@@ -207,6 +207,12 @@ namespace HabitTracker.API.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<decimal>("DailyGoalPercent")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasDefaultValue(8m);
+
                     b.Property<decimal>("Invested")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");

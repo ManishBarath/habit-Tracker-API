@@ -9,6 +9,7 @@ namespace HabitTracker.API.Core.Entities
         public Guid UserId { get; set; }
         public decimal Invested { get; set; }
         public decimal StartingBalance { get; set; }
+        public decimal DailyGoalPercent { get; set; } = 8;
 
         public User? User { get; set; }
     }

@@ -63,6 +63,7 @@ namespace HabitTracker.API.Infrastructure.Data
             modelBuilder.Entity<QuotexAccount>().HasIndex(a => a.UserId).IsUnique();
             modelBuilder.Entity<QuotexAccount>().Property(a => a.Invested).HasPrecision(18, 2);
             modelBuilder.Entity<QuotexAccount>().Property(a => a.StartingBalance).HasPrecision(18, 2);
+            modelBuilder.Entity<QuotexAccount>().Property(a => a.DailyGoalPercent).HasPrecision(5, 2).HasDefaultValue(8m);
             modelBuilder.Entity<QuotexEntry>().HasIndex(e => new { e.UserId, e.Date });
             modelBuilder.Entity<QuotexEntry>().Property(e => e.Amount).HasPrecision(18, 2);
 

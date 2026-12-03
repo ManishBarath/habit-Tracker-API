@@ -28,6 +28,10 @@ namespace HabitTracker.API.Controllers
             return NoContent();
         }
 
+        [HttpPut("goal")]
+        public async Task<IActionResult> SetGoal([FromBody] QuotexGoalInput input) =>
+            await _mediator.Send(new SetQuotexGoalCommand(User.GetUserId(), input.Percent)) ? NoContent() : NotFound();
+
         [HttpPost("entries")]
         public async Task<IActionResult> AddEntry([FromBody] QuotexEntryInput input)
         {

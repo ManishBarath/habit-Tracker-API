@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HabitTracker.API.Features.Quotex
 {
-    public record QuotexAccountDto(decimal Invested, decimal StartingBalance);
+    public record QuotexAccountDto(decimal Invested, decimal StartingBalance, decimal DailyGoalPercent);
     public record QuotexEntryDto(Guid Id, DateOnly Date, string Type, decimal Amount);
     public record QuotexDto(QuotexAccountDto? Account, List<QuotexEntryDto> Entries);
 
@@ -22,6 +22,12 @@ namespace HabitTracker.API.Features.Quotex
 
         [Range(0, 1_000_000_000_000)]
         public decimal StartingBalance { get; set; }
+    }
+
+    public class QuotexGoalInput
+    {
+        [Range(0.1, 100)]
+        public decimal Percent { get; set; }
     }
 
     public class QuotexEntryInput
@@ -37,6 +43,7 @@ namespace HabitTracker.API.Features.Quotex
 
     public record GetQuotexQuery(Guid UserId) : IRequest<QuotexDto>;
     public record SaveQuotexAccountCommand(Guid UserId, QuotexAccountInput Input) : IRequest;
+    public record SetQuotexGoalCommand(Guid UserId, decimal Percent) : IRequest<bool>;
     // Returns an error message, or null when the entry was saved.
     public record AddQuotexEntryCommand(Guid UserId, QuotexEntryInput Input) : IRequest<string?>;
     public record DeleteQuotexEntryCommand(Guid UserId, Guid Id) : IRequest<bool>;
@@ -44,6 +51,7 @@ namespace HabitTracker.API.Features.Quotex
     public class QuotexHandlers :
         IRequestHandler<GetQuotexQuery, QuotexDto>,
         IRequestHandler<SaveQuotexAccountCommand>,
+        IRequestHandler<SetQuotexGoalCommand, bool>,
         IRequestHandler<AddQuotexEntryCommand, string?>,
         IRequestHandler<DeleteQuotexEntryCommand, bool>
     {
@@ -59,7 +67,7 @@ namespace HabitTracker.API.Features.Quotex
             var account = await _context.QuotexAccounts
                 .AsNoTracking()
                 .Where(a => a.UserId == request.UserId)
-                .Select(a => new QuotexAccountDto(a.Invested, a.StartingBalance))
+                .Select(a => new QuotexAccountDto(a.Invested, a.StartingBalance, a.DailyGoalPercent))
                 .FirstOrDefaultAsync(cancellationToken);
             var entries = await _context.QuotexEntries
                 .AsNoTracking()
@@ -81,6 +89,16 @@ namespace HabitTracker.API.Features.Quotex
             account.Invested = request.Input.Invested;
             account.StartingBalance = request.Input.StartingBalance;
             await _context.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task<bool> Handle(SetQuotexGoalCommand request, CancellationToken cancellationToken)
+        {
+            var account = await Account(request.UserId, cancellationToken);
+            if (account == null) return false;
+
+            account.DailyGoalPercent = request.Percent;
+            await _context.SaveChangesAsync(cancellationToken);
+            return true;
         }
 
         public async Task<string?> Handle(AddQuotexEntryCommand request, CancellationToken cancellationToken)
